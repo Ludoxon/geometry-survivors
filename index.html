@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=600, height=600, initial-scale=1.0, user-scalable=no">
+  <title>Geometry Survivors</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- TITLE SCREEN -->
+    <div id="title-screen" class="screen">
+      <div class="title-content">
+        <div class="title-icon">&#9760;</div>
+        <h1 class="title-name">GEOMETRY<br>SURVIVORS</h1>
+        <p class="title-sub">Survive the Horde</p>
+        <button class="title-btn focusable" id="title-start" data-title="start">Start Game</button>
+        <button class="title-btn focusable" id="title-howto" data-title="howto">How to Play</button>
+        <button class="title-btn focusable" id="title-music" data-title="music">Music: ON</button>
+        <button class="title-btn focusable" id="title-sfx" data-title="sfx">Sound: ON</button>
+        <div class="title-controls">
+          <span>D-pad Move &middot; Enter Select &middot; Esc Pause</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="howto-screen" class="screen hidden">
+      <div class="howto-content">
+        <h2 class="howto-title">HOW TO PLAY</h2>
+        <div class="howto-scroll">
+          <div class="howto-section">
+            <h3>GOAL</h3>
+            <p>Survive for 15 minutes! Bosses will appear throughout the run.</p>
+          </div>
+          <div class="howto-section">
+            <h3>CONTROLS</h3>
+            <p>D-pad moves your character. Weapons fire automatically. Press Esc to pause at any time.</p>
+          </div>
+          <div class="howto-section">
+            <h3>ENEMIES</h3>
+            <p>&#9670; Bat (fast, weak) &middot; &#9632; Zombie (slow, tough) &middot; &#9650; Skeleton (balanced) &middot; &#9679; Ghost (fast, fades) &middot; &#11042; Mudman (very tough) &middot; &#9733; Mantis (very fast)</p>
+            <p>Watch out for elite enemies &mdash; they glow with a blue aura and are much tougher than normal!</p>
+          </div>
+          <div class="howto-section">
+            <h3>WEAPONS &amp; PASSIVES</h3>
+            <p>Carry up to 6 weapons and 6 passives. Level up to choose upgrades. Max out a weapon (Lv.8) and own the matching passive to evolve it via treasure chest!</p>
+          </div>
+          <div class="howto-section">
+            <h3>STATS</h3>
+            <p><b>Might</b> = damage dealt. <b>Armor</b> = damage reduced per hit. <b>Area</b> = weapon range. <b>Speed</b> = move speed. <b>Recovery</b> = HP/sec regen.</p>
+          </div>
+          <div class="howto-section">
+            <h3>TREASURE CHESTS</h3>
+            <p>Found on the map (gold arrows point to them) and dropped by bosses. Boss chests can trigger weapon evolutions!</p>
+          </div>
+          <div class="howto-section">
+            <h3>DIFFICULTY</h3>
+            <p>Easy = fewer enemies. Normal = standard. Hard = more enemies, bigger groups.</p>
+          </div>
+        </div>
+        <div class="howto-back">Press Esc or Enter to go back</div>
+      </div>
+    </div>
+
+    <!-- DIFFICULTY SELECT -->
+    <div id="difficulty-screen" class="screen hidden">
+      <div class="select-content">
+        <h2 class="select-title">SELECT DIFFICULTY</h2>
+        <button class="diff-btn focusable" data-diff="easy">
+          <span class="diff-name">Easy</span>
+          <span class="diff-desc">Fewer enemies, relaxed pace</span>
+        </button>
+        <button class="diff-btn focusable" data-diff="normal">
+          <span class="diff-name">Normal</span>
+          <span class="diff-desc">Standard challenge</span>
+        </button>
+        <button class="diff-btn focusable" data-diff="hard">
+          <span class="diff-name">Hard</span>
+          <span class="diff-desc">More enemies, bigger swarms</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CHARACTER SELECT -->
+    <div id="select-screen" class="screen hidden">
+      <div class="select-content">
+        <h2 class="select-title">CHOOSE YOUR SURVIVOR</h2>
+        <button class="char-btn focusable" data-char="0">
+          <span class="char-name">Antonio</span>
+          <span class="char-weapon">Starts with: Whip</span>
+          <span class="char-desc">+20 HP, +1 Armor. Gains Might over time.</span>
+        </button>
+        <button class="char-btn focusable" data-char="2">
+          <span class="char-name">Pasqualina</span>
+          <span class="char-weapon">Starts with: Cross</span>
+          <span class="char-desc">+10% Speed. Faster projectiles.</span>
+        </button>
+        <button class="char-btn focusable" data-char="1">
+          <span class="char-name">Imelda</span>
+          <span class="char-weapon">Starts with: Magic Wand</span>
+          <span class="char-desc">Gains XP faster. Snowballs hard.</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen hidden">
+      <canvas id="game-canvas" width="600" height="600"></canvas>
+
+      <div id="hud-top" class="hud-bar hud-top">
+        <div class="hud-hp-section">
+          <span class="hud-label">HP</span>
+          <div class="hp-track"><div class="hp-fill" id="hp-fill"></div></div>
+          <span id="hp-text" class="hp-text">100/100</span>
+        </div>
+        <div class="hud-center-info">
+          <span id="hud-level" class="hud-level-text">LV.1</span>
+          <span id="hud-timer" class="hud-timer-text">0:00</span>
+        </div>
+        <div class="hud-kills-section">
+          <span id="hud-kills" class="hud-kills-text">0</span>
+          <span class="hud-label">KILLS</span>
+        </div>
+      </div>
+
+      <div id="hud-bottom" class="hud-bar hud-bottom">
+        <span class="hud-label">XP</span>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+      </div>
+
+      <!-- Level Up Overlay -->
+      <div id="levelup-overlay" class="overlay hidden">
+        <div class="levelup-content">
+          <h2 class="levelup-title">&#9733; LEVEL UP! &#9733;</h2>
+          <button class="levelup-btn focusable" data-choice="0">
+            <span class="choice-name" id="choice-0-name"></span>
+            <span class="choice-desc" id="choice-0-desc"></span>
+          </button>
+          <button class="levelup-btn focusable" data-choice="1">
+            <span class="choice-name" id="choice-1-name"></span>
+            <span class="choice-desc" id="choice-1-desc"></span>
+          </button>
+          <button class="levelup-btn focusable" data-choice="2">
+            <span class="choice-name" id="choice-2-name"></span>
+            <span class="choice-desc" id="choice-2-desc"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chest Overlay -->
+      <div id="chest-overlay" class="overlay hidden">
+        <div class="chest-content">
+          <h2 class="chest-title" id="chest-title">&#128230; TREASURE CHEST &#128230;</h2>
+          <div class="chest-result" id="chest-result"></div>
+          <div class="chest-prompt">Press Enter to Continue</div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="pause-content">
+          <h2>PAUSED</h2>
+          <button class="pause-btn focusable" data-action="resume">Resume</button>
+          <button class="pause-btn focusable danger" data-action="quit">Quit to Title</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="screen hidden">
+      <div class="result-content">
+        <h1 class="result-title" id="result-title">GAME OVER</h1>
+        <div class="result-stats">
+          <div class="result-stat">
+            <span class="result-label">Survived</span>
+            <span class="result-value" id="result-time">0:00</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Level</span>
+            <span class="result-value" id="result-level">1</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Kills</span>
+            <span class="result-value" id="result-kills">0</span>
+          </div>
+        </div>
+        <div class="result-prompt">Press Enter to Play Again</div>
+      </div>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
