@@ -11,9 +11,9 @@
   var BOSS_TIMES = [90, 150, 240];
   var DIRS = { right:{dx:1,dy:0}, left:{dx:-1,dy:0}, up:{dx:0,dy:-1}, down:{dx:0,dy:1} };
   var DIFF_CFG = {
-    easy:   { intervalMult: 1.4, groupMult: 0.7 },
-    normal: { intervalMult: 1.0, groupMult: 1.0 },
-    hard:   { intervalMult: 0.7, groupMult: 1.3 }
+    easy:   { intervalMult: 1.4, groupMult: 0.7, hpMult: 0.8, eliteInterval: 25, bossHpMult: 0.8 },
+    normal: { intervalMult: 1.0, groupMult: 1.0, hpMult: 1.0, eliteInterval: 20, bossHpMult: 1.0 },
+    hard:   { intervalMult: 0.7, groupMult: 1.3, hpMult: 1.2, eliteInterval: 10, bossHpMult: 1.15 }
   };
 
   // ==================== WEAPON DEFINITIONS ====================
@@ -285,12 +285,14 @@
     var pages = document.querySelectorAll('#howto-screen .howto-page');
     for(var i=0;i<pages.length;i++) pages[i].classList.toggle('hidden', i!==pg);
     var nav = document.getElementById('howto-nav');
-    if(nav) nav.textContent = 'Page '+(pg+1)+'/'+HOWTO_PAGES+' — D-pad to navigate';
+    if(nav) nav.textContent = 'Page '+(pg+1)+'/'+HOWTO_PAGES+(pg>=HOWTO_PAGES-1?' — Press Select to close':' — Press Select to continue');
   }
   function handleHowtoInput(e) {
-    if(e.key==='Enter') { playSound('select'); navigateTo('title-screen'); }
-    else if(e.key==='ArrowRight'||e.key==='ArrowDown') { playSound('nav'); showHowtoPage((howtoPage+1)%HOWTO_PAGES); }
-    else if(e.key==='ArrowLeft'||e.key==='ArrowUp') { playSound('nav'); showHowtoPage((howtoPage+HOWTO_PAGES-1)%HOWTO_PAGES); }
+    if(e.key==='Enter'||e.key==='ArrowRight'||e.key==='ArrowDown') {
+      if(howtoPage>=HOWTO_PAGES-1) { playSound('select'); navigateTo('title-screen'); }
+      else { playSound('nav'); showHowtoPage(howtoPage+1); }
+    }
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp') { playSound('nav'); showHowtoPage(Math.max(0,howtoPage-1)); }
   }
 
   function handleDifficultyInput(e) {
@@ -682,7 +684,8 @@
         var def = ENM[type];
         var angle = Math.random()*Math.PI*2;
         var d = 350 + Math.random()*50;
-        var rawHp = type === 'bat' ? def.hp : Math.ceil(def.hp*hpMult(t));
+        var dc = DIFF_CFG[game.difficulty] || DIFF_CFG.normal;
+        var rawHp = type === 'bat' ? def.hp : Math.ceil(def.hp*hpMult(t)*dc.hpMult);
         game.enemies.push({
           x: p.x+Math.cos(angle)*d, y: p.y+Math.sin(angle)*d,
           vx:0, vy:0,
@@ -693,9 +696,10 @@
       }
     }
     // Elite spawn every 30 seconds (first at 15s)
+    var eliteDc = DIFF_CFG[game.difficulty] || DIFF_CFG.normal;
     game.eliteTimer -= dt;
     if(game.eliteTimer <= 0 && game.enemies.length < MAX_ENEMIES) {
-      game.eliteTimer = 20;
+      game.eliteTimer = eliteDc.eliteInterval;
       game.eliteCount++;
       var eliteType;
       if(game.eliteCount === 1) {
@@ -706,7 +710,7 @@
       }
       var eDef = ENM[eliteType];
       var eAngle = Math.random()*Math.PI*2;
-      var eHp = Math.ceil(eDef.hp * 8 * hpMult(t));
+      var eHp = Math.ceil(eDef.hp * 8 * hpMult(t) * eliteDc.hpMult);
       game.enemies.push({
         x: p.x+Math.cos(eAngle)*350, y: p.y+Math.sin(eAngle)*350,
         vx:0, vy:0,
@@ -721,7 +725,8 @@
     for(var b=0;b<BOSS_TIMES.length;b++) {
       if(t>=BOSS_TIMES[b]&&!game.bossSpawned[b]) {
         game.bossSpawned[b]=true;
-        var bossHp = 4500 * (b+1) * hpMult(t);
+        var bossDc = DIFF_CFG[game.difficulty] || DIFF_CFG.normal;
+        var bossHp = 4500 * (b+1) * hpMult(t) * bossDc.bossHpMult;
         var angle=Math.random()*Math.PI*2;
         game.enemies.push({
           x:game.player.x+Math.cos(angle)*350, y:game.player.y+Math.sin(angle)*350,
@@ -1115,9 +1120,11 @@
     var won = game.finalBossDefeated;
     document.getElementById('result-title').textContent = won ? 'VICTORY' : 'DEFEATED';
     document.getElementById('result-title').style.color = won ? '#00FF88' : '#FF4466';
-    document.getElementById('result-subtitle').textContent = won
-      ? 'You slayed the Final Boss before the Reaper could claim you.'
-      : 'The Reaper caught you before you could defeat the Final Boss.';
+    var subtitle = '';
+    if(won) subtitle = 'You slayed the Final Boss before the Reaper could claim you.';
+    else if(game.deathSpawned) subtitle = 'The Reaper caught you before you could defeat the Final Boss.';
+    else subtitle = 'You were overwhelmed by the hordes.';
+    document.getElementById('result-subtitle').textContent = subtitle;
     document.getElementById('result-time').textContent = fmtTime(t);
     document.getElementById('result-level').textContent = game.player.level;
     document.getElementById('result-kills').textContent = game.enemiesKilled;
