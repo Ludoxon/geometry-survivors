@@ -31,38 +31,66 @@
     <div id="howto-screen" class="screen hidden">
       <div class="howto-content">
         <h2 class="howto-title">HOW TO PLAY</h2>
-        <div class="howto-scroll">
-          <div class="howto-section">
-            <h3>GOAL</h3>
-            <p>Survive for 15 minutes! Bosses will appear throughout the run.</p>
+        <div class="howto-pages">
+          <div class="howto-page" data-page="0">
+            <div class="howto-section">
+              <h3>GOAL</h3>
+              <p>Defeat the Final Boss before the Reaper arrives! Three bosses appear during the run &mdash; slay the last one to win. When the clock hits zero, the Reaper comes for you.</p>
+            </div>
+            <div class="howto-section">
+              <h3>CONTROLS</h3>
+              <p>D-pad moves your character. Weapons fire automatically.</p>
+            </div>
           </div>
-          <div class="howto-section">
-            <h3>CONTROLS</h3>
-            <p>D-pad moves your character. Weapons fire automatically. Press Esc to pause at any time.</p>
+          <div class="howto-page hidden" data-page="1">
+            <div class="howto-section">
+              <h3>ENEMIES</h3>
+              <p>&#9670; Bat (fast, weak) &middot; &#9632; Zombie (slow, tough) &middot; &#9650; Skeleton (balanced) &middot; &#11042; Mudman (very tough) &middot; &#9733; Mantis (very fast)</p>
+              <p>New enemy types appear as time passes. Elite enemies have a blue outline and are much tougher!</p>
+            </div>
           </div>
-          <div class="howto-section">
-            <h3>ENEMIES</h3>
-            <p>&#9670; Bat (fast, weak) &middot; &#9632; Zombie (slow, tough) &middot; &#9650; Skeleton (balanced) &middot; &#9679; Ghost (fast, fades) &middot; &#11042; Mudman (very tough) &middot; &#9733; Mantis (very fast)</p>
-            <p>Watch out for elite enemies &mdash; they glow with a blue aura and are much tougher than normal!</p>
+          <div class="howto-page hidden" data-page="2">
+            <div class="howto-section">
+              <h3>WEAPONS &amp; PASSIVES</h3>
+              <p>Carry up to 4 weapons and 6 passives. Level up to choose upgrades. Max out a weapon (Lv.3) and own the matching passive to evolve it via treasure chest!</p>
+            </div>
           </div>
-          <div class="howto-section">
-            <h3>WEAPONS &amp; PASSIVES</h3>
-            <p>Carry up to 6 weapons and 6 passives. Level up to choose upgrades. Max out a weapon (Lv.8) and own the matching passive to evolve it via treasure chest!</p>
+          <div class="howto-page hidden" data-page="3">
+            <div class="howto-section">
+              <h3>STATS</h3>
+              <p><b>Might</b> = damage dealt. <b>Armor</b> = damage reduced per hit. <b>Area</b> = weapon size. <b>Speed</b> = move speed. <b>Recovery</b> = HP/sec regen. <b>Growth</b> = XP gain multiplier.</p>
+            </div>
+            <div class="howto-section">
+              <h3>TREASURE CHESTS</h3>
+              <p>Found on the map (gold arrows point to them) and dropped by bosses. Boss chests can trigger weapon evolutions!</p>
+            </div>
+            <div class="howto-section">
+              <h3>DIFFICULTY</h3>
+              <p>Easy = fewer enemies. Normal = standard. Hard = more enemies, bigger groups.</p>
+            </div>
           </div>
-          <div class="howto-section">
-            <h3>STATS</h3>
-            <p><b>Might</b> = damage dealt. <b>Armor</b> = damage reduced per hit. <b>Area</b> = weapon range. <b>Speed</b> = move speed. <b>Recovery</b> = HP/sec regen.</p>
-          </div>
-          <div class="howto-section">
-            <h3>TREASURE CHESTS</h3>
-            <p>Found on the map (gold arrows point to them) and dropped by bosses. Boss chests can trigger weapon evolutions!</p>
-          </div>
-          <div class="howto-section">
-            <h3>DIFFICULTY</h3>
-            <p>Easy = fewer enemies. Normal = standard. Hard = more enemies, bigger groups.</p>
+          <div class="howto-page hidden" data-page="4">
+            <div class="howto-section">
+              <h3>EVOLUTIONS</h3>
+              <p>Max a weapon (Lv.3) + own the passive, then open a boss chest to evolve!</p>
+              <p style="font-size:12px;line-height:1.7;color:#CCCCCC">
+                Whip + Hollow Heart &rarr; Bloody Tear<br>
+                Magic Wand + Empty Tome &rarr; Holy Wand<br>
+                Knife + Bracer &rarr; Thousand Edge<br>
+                Axe + Candelabrador &rarr; Death Spiral<br>
+                Cross + Clover &rarr; Heaven Sword<br>
+                King Bible + Spellbinder &rarr; Unholy Vespers<br>
+                Fire Wand + Spinach &rarr; Hellfire<br>
+                Garlic + Pummarola &rarr; Soul Eater<br>
+                Santa Water + Attractorb &rarr; La Borra<br>
+                Lightning Ring + Duplicator &rarr; Thunder Loop<br>
+                Runetracer + Armor &rarr; NO FUTURE
+              </p>
+            </div>
           </div>
         </div>
-        <div class="howto-back">Press Esc or Enter to go back</div>
+        <div class="howto-nav" id="howto-nav">Page 1/4 &mdash; D-pad to navigate</div>
+        <div class="howto-back">Press Enter to go back</div>
       </div>
     </div>
 
@@ -89,15 +117,15 @@
     <div id="select-screen" class="screen hidden">
       <div class="select-content">
         <h2 class="select-title">CHOOSE YOUR SURVIVOR</h2>
-        <button class="char-btn focusable" data-char="0">
-          <span class="char-name">Antonio</span>
-          <span class="char-weapon">Starts with: Whip</span>
-          <span class="char-desc">+20 HP, +1 Armor. Gains Might over time.</span>
-        </button>
         <button class="char-btn focusable" data-char="2">
           <span class="char-name">Pasqualina</span>
           <span class="char-weapon">Starts with: Cross</span>
           <span class="char-desc">+10% Speed. Faster projectiles.</span>
+        </button>
+        <button class="char-btn focusable" data-char="0">
+          <span class="char-name">Antonio</span>
+          <span class="char-weapon">Starts with: Whip</span>
+          <span class="char-desc">+40 HP, +1 Armor. Gains Might over time.</span>
         </button>
         <button class="char-btn focusable" data-char="1">
           <span class="char-name">Imelda</span>
@@ -174,6 +202,7 @@
     <div id="gameover-screen" class="screen hidden">
       <div class="result-content">
         <h1 class="result-title" id="result-title">GAME OVER</h1>
+        <p class="result-subtitle" id="result-subtitle"></p>
         <div class="result-stats">
           <div class="result-stat">
             <span class="result-label">Survived</span>

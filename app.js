@@ -3,11 +3,12 @@
 
   // ==================== CONSTANTS ====================
   var W = 600, H = 600, CX = 300, CY = 300;
-  var MAX_ENEMIES = 300, MAX_WEAPONS = 6, MAX_PASSIVES = 6;
-  var WPN_MAX = 8, PAS_MAX = 5;
+  var MAX_ENEMIES = 300, MAX_WEAPONS = 4, MAX_PASSIVES = 6;
+  var WPN_MAX = 3, PAS_MAX = 3;
   var INV_MS = 500, BASE_SPEED = 120, BASE_MAGNET = 50;
-  var GAME_DUR = 900;
-  var BOSS_TIMES = [300, 600, 780];
+  var GAME_DUR = 300;
+  var ZOOM = 1.15;
+  var BOSS_TIMES = [90, 150, 240];
   var DIRS = { right:{dx:1,dy:0}, left:{dx:-1,dy:0}, up:{dx:0,dy:-1}, down:{dx:0,dy:1} };
   var DIFF_CFG = {
     easy:   { intervalMult: 1.4, groupMult: 0.7 },
@@ -20,48 +21,37 @@
   var WPN_KEYS = ['whip','magicWand','knife','axe','cross','kingBible','fireWand','garlic','santaWater','lightningRing','runetracer'];
   var WPN = {
     whip: { name:'Whip', color:'#FFFFFF', desc:'Slash through enemies',
-      s:[[10,1350,1,60,99,0,250],[15,1350,1,65,99,0,250],[20,1300,1,70,99,0,250],[20,1250,1,75,99,0,300],
-         [25,1200,2,75,99,0,300],[28,1200,2,85,99,0,300],[32,1100,2,90,99,0,350],[40,1000,2,100,99,0,350]],
+      s:[[26,1250,1,120,99,0,280],[44,1050,2,120,99,0,320],[68,850,3,140,99,0,380]],
       evo:'hollowHeart', evoName:'Bloody Tear' },
     magicWand: { name:'Magic Wand', color:'#6688FF', desc:'Projectile at nearest enemy',
-      s:[[10,1200,1,0,1,4,0],[10,1200,2,0,1,4,0],[15,1100,2,0,1,5,0],[15,1000,2,0,1,5,0],
-         [20,1000,3,0,1,5,0],[20,900,3,0,1,6,0],[25,800,3,0,2,6,0],[30,700,4,0,2,7,0]],
+      s:[[20,1200,2,0,1,5,0],[36,950,3,0,2,6,0],[58,700,5,0,3,8,0]],
       evo:'emptyTome', evoName:'Holy Wand' },
     knife: { name:'Knife', color:'#CCCCCC', desc:'Rapid fire in move direction',
-      s:[[7,1000,1,0,1,6,0],[7,1000,2,0,1,6,0],[9,950,2,0,1,7,0],[9,900,3,0,1,7,0],
-         [11,850,3,0,1,7,0],[11,800,4,0,2,8,0],[14,750,4,0,2,8,0],[17,700,6,0,2,9,0]],
+      s:[[14,900,1,0,1,7,0],[22,750,3,0,1,9,0],[34,600,5,0,2,10,0]],
       evo:'bracer', evoName:'Thousand Edge' },
     axe: { name:'Axe', color:'#AA7744', desc:'Arcing throw, passes through',
-      s:[[20,4000,1,18,99,3,0],[20,3800,2,18,99,3,0],[25,3600,2,20,99,3,0],[25,3400,3,20,99,3,0],
-         [30,3200,3,22,99,4,0],[30,3000,3,24,99,4,0],[35,2800,3,24,99,4,0],[40,2500,4,26,99,5,0]],
+      s:[[18,3800,1,18,99,3,0],[28,2800,3,22,99,4,0],[40,2200,4,28,99,5,0]],
       evo:'candelabrador', evoName:'Death Spiral' },
     cross: { name:'Cross', color:'#EEEEFF', desc:'Boomerang that returns',
-      s:[[8,2000,1,14,99,4,0],[10,2000,1,16,99,4,0],[10,1900,1,18,99,5,0],[12,1800,2,18,99,5,0],
-         [14,1700,2,20,99,5,0],[14,1600,2,22,99,6,0],[18,1500,2,24,99,6,0],[22,1400,3,26,99,7,0]],
+      s:[[5,2200,1,12,99,3.5,0],[9,1900,2,18,99,4.5,0],[14,1600,3,22,99,6,0]],
       evo:'clover', evoName:'Heaven Sword' },
     kingBible: { name:'King Bible', color:'#DAA520', desc:'Books orbit around you',
-      s:[[10,2000,1,30,99,0,3000],[10,2000,2,30,99,0,3000],[12,2000,2,32,99,0,3500],[12,2000,3,34,99,0,3500],
-         [15,1800,3,36,99,0,4000],[15,1800,4,38,99,0,4000],[20,1600,4,40,99,0,4500],[30,1500,5,45,99,0,5000]],
+      s:[[8,2200,1,28,99,0,2800],[11,2000,3,34,99,0,3800],[18,1700,5,42,99,0,4800]],
       evo:'spellbinder', evoName:'Unholy Vespers' },
     fireWand: { name:'Fire Wand', color:'#FF6600', desc:'Fireball at random enemy',
-      s:[[20,3000,1,16,1,3,0],[25,2800,1,18,1,3,0],[25,2600,1,18,1,4,0],[30,2400,1,20,2,4,0],
-         [30,2200,1,22,2,4,0],[35,2000,1,24,2,5,0],[35,1800,2,26,2,5,0],[40,1600,2,30,3,6,0]],
+      s:[[50,2200,1,18,1,4,0],[80,1600,1,24,2,5,0],[110,1200,2,32,3,7,0]],
       evo:'spinach', evoName:'Hellfire' },
     garlic: { name:'Garlic', color:'#AAFF88', desc:'AoE aura damages nearby',
-      s:[[5,500,1,40,99,0,0],[5,500,1,48,99,0,0],[7,480,1,54,99,0,0],[7,460,1,60,99,0,0],
-         [9,440,1,66,99,0,0],[9,420,1,72,99,0,0],[11,400,1,78,99,0,0],[15,380,1,85,99,0,0]],
+      s:[[5,500,1,40,99,0,0],[9,440,1,66,99,0,0],[15,380,1,85,99,0,0]],
       evo:'pummarola', evoName:'Soul Eater' },
     santaWater: { name:'Santa Water', color:'#4488FF', desc:'Damage puddle on ground',
-      s:[[10,3000,1,35,99,0,2000],[10,2800,1,40,99,0,2200],[12,2600,1,45,99,0,2400],[12,2400,1,50,99,0,2600],
-         [15,2200,1,55,99,0,2800],[15,2000,1,60,99,0,3000],[18,1800,2,65,99,0,3200],[22,1600,2,70,99,0,3500]],
+      s:[[10,3200,1,35,99,0,1800],[14,2400,1,50,99,0,2600],[20,1800,2,65,99,0,3200]],
       evo:'attractorb', evoName:'La Borra' },
     lightningRing: { name:'Lightning Ring', color:'#FFFF66', desc:'Instant strike on random enemy',
-      s:[[15,3500,1,0,1,0,0],[15,3200,1,0,1,0,0],[20,3000,1,0,1,0,0],[20,2800,2,0,1,0,0],
-         [25,2600,2,0,1,0,0],[25,2400,2,0,1,0,0],[30,2200,2,0,1,0,0],[35,2000,3,0,1,0,0]],
+      s:[[40,2800,1,0,1,0,0],[65,2000,2,0,1,0,0],[90,1400,3,0,1,0,0]],
       evo:'duplicator', evoName:'Thunder Loop' },
     runetracer: { name:'Runetracer', color:'#FF44FF', desc:'Bouncing projectile',
-      s:[[10,3000,1,10,99,3,4000],[10,2800,1,12,99,3,4500],[13,2600,1,14,99,4,5000],[13,2400,2,14,99,4,5000],
-         [16,2200,2,16,99,4,5500],[16,2000,2,18,99,5,5500],[20,1800,2,20,99,5,6000],[25,1600,3,22,99,6,7000]],
+      s:[[10,3200,1,6,99,3,3500],[14,2400,2,10,99,4,5000],[22,1800,3,14,99,5,6500]],
       evo:'armor', evoName:'NO FUTURE' }
   };
 
@@ -79,7 +69,7 @@
     pummarola:    { name:'Pummarola',     stat:'recovery',    per:0.1,  desc:'+0.1 HP/sec' },
     spellbinder:  { name:'Spellbinder',   stat:'duration',    per:0.1,  desc:'+10% Duration' },
     armor:        { name:'Armor',         stat:'armor',       per:1,    desc:'+1 Armor' },
-    clover:       { name:'Clover',        stat:'luck',        per:0.1,  desc:'+10% Luck' }
+    clover:       { name:'Clover',        stat:'growth',      per:0.08, desc:'+8% XP Gain' }
   };
 
   // ==================== EVOLUTION DEFINITIONS ====================
@@ -88,8 +78,8 @@
     holyWand:     { name:'Holy Wand',      base:'magicWand',   req:'emptyTome',   s:[40,400,6,0,2,8,0] },
     thousandEdge: { name:'Thousand Edge',  base:'knife',       req:'bracer',      s:[20,300,10,0,2,10,0] },
     unholyVespers:{ name:'Unholy Vespers', base:'kingBible',   req:'spellbinder', s:[40,1500,6,50,99,0,99999] },
-    soulEater:    { name:'Soul Eater',     base:'garlic',      req:'pummarola',   s:[20,380,1,100,99,0,0], heal:3 },
-    noFuture:     { name:'NO FUTURE',      base:'runetracer',  req:'armor',       s:[50,2000,2,25,99,5,8000] },
+    soulEater:    { name:'Soul Eater',     base:'garlic',      req:'pummarola',   s:[20,380,1,100,99,0,0], heal:1 },
+    noFuture:     { name:'NO FUTURE',      base:'runetracer',  req:'armor',       s:[40,2000,2,18,99,5,8000] },
     deathSpiral:  { name:'Death Spiral',   base:'axe',         req:'candelabrador',s:[50,2000,4,30,99,5,0] },
     heavenSword:  { name:'Heaven Sword',   base:'cross',       req:'clover',      s:[30,1200,3,35,99,8,0] },
     hellfire:     { name:'Hellfire',       base:'fireWand',    req:'spinach',     s:[50,1200,2,35,3,6,0] },
@@ -99,22 +89,22 @@
 
   // ==================== CHARACTER DEFINITIONS ====================
   var CHARS = [
-    { name:'Antonio', weapon:'whip', hpBonus:20, armorBonus:1, speedBonus:0,
-      growthStat:'might', growthPer:0.1, growthInterval:10, growthMax:5, color:'#CC4444' },
+    { name:'Antonio', weapon:'whip', hpBonus:40, armorBonus:1, speedBonus:0,
+      growthStat:'might', growthPer:0.1, growthInterval:8, growthMax:5, color:'#CC4444' },
     { name:'Imelda', weapon:'magicWand', hpBonus:0, armorBonus:0, speedBonus:0,
       growthStat:'growth', growthPer:0.1, growthInterval:5, growthMax:3, color:'#4488CC' },
     { name:'Pasqualina', weapon:'cross', hpBonus:0, armorBonus:0, speedBonus:0.1,
-      growthStat:'projSpeed', growthPer:0.1, growthInterval:5, growthMax:3, color:'#44CC88' }
+      growthStat:'projSpeed', growthPer:0.08, growthInterval:5, growthMax:3, color:'#44CC88' }
   ];
 
   // ==================== ENEMY DEFINITIONS ====================
   var ENM = {
     bat:      { name:'Bat',      hp:3,  speed:80,  dmg:5,  color:'#CC2222', size:5,  col:12,  xp:1, shape:'diamond' },
-    zombie:   { name:'Zombie',   hp:32, speed:32,  dmg:8,  color:'#CC2222', size:7,  col:21, xp:2, shape:'square' },
-    skeleton: { name:'Skeleton', hp:77, speed:48,  dmg:10, color:'#CC2222', size:8,  col:24, xp:3, shape:'triangle' },
-    ghost:    { name:'Ghost',    hp:40, speed:72,  dmg:7,  color:'#CC2222', size:7,  col:21, xp:2, shape:'circle' },
-    mudman:   { name:'Mudman',   hp:173,speed:28,  dmg:12, color:'#CC2222', size:11, col:33, xp:4, shape:'hexagon' },
-    mantis:   { name:'Mantis',   hp:67, speed:104, dmg:9,  color:'#CC2222', size:9,  col:27, xp:3, shape:'star' }
+    zombie:   { name:'Zombie',   hp:29, speed:32,  dmg:8,  color:'#CC2222', size:7,  col:21, xp:2, shape:'square' },
+    skeleton: { name:'Skeleton', hp:75, speed:48,  dmg:10, color:'#CC2222', size:8,  col:24, xp:3, shape:'triangle' },
+    ghost:    { name:'Ghost',    hp:36, speed:72,  dmg:7,  color:'#CC2222', size:7,  col:21, xp:2, shape:'circle' },
+    mudman:   { name:'Mudman',   hp:140,speed:28,  dmg:12, color:'#CC2222', size:11, col:33, xp:4, shape:'hexagon' },
+    mantis:   { name:'Mantis',   hp:65, speed:104, dmg:9,  color:'#CC2222', size:9,  col:27, xp:3, shape:'star' }
   };
 
   // ==================== STATE ====================
@@ -131,6 +121,7 @@
       enemies: [], projectiles: [], gems: [], chests: [], effects: [],
       zones: [], orbits: [],
       spawnTimer: 0, bossSpawned: [false,false,false], deathSpawned: false,
+      finalBossDefeated: false, eliteCount: 0,
       enemiesKilled: 0, choices: null, chestResults: null, recoveryTimer: 0,
       mapChests: [], magnetPulse: 0, eliteTimer: 15
     };
@@ -235,7 +226,7 @@
   }
   function onScreenEnter(id) {
     if(id==='title-screen') { stopLoop(); stopMusic(); loadAudioPrefs(); var b=document.getElementById('title-start'); if(b) b.focus(); }
-    else if(id==='howto-screen') { }
+    else if(id==='howto-screen') { showHowtoPage(0); }
     else if(id==='difficulty-screen') { var b=document.querySelector('#difficulty-screen .diff-btn'); if(b) b.focus(); }
     else if(id==='select-screen') { var b=document.querySelector('#select-screen .char-btn'); if(b) b.focus(); }
     else if(id==='game-screen') { startLoop(); startMusic(); }
@@ -287,8 +278,19 @@
     }
   }
 
+  var howtoPage = 0;
+  var HOWTO_PAGES = 5;
+  function showHowtoPage(pg) {
+    howtoPage = pg;
+    var pages = document.querySelectorAll('#howto-screen .howto-page');
+    for(var i=0;i<pages.length;i++) pages[i].classList.toggle('hidden', i!==pg);
+    var nav = document.getElementById('howto-nav');
+    if(nav) nav.textContent = 'Page '+(pg+1)+'/'+HOWTO_PAGES+' — D-pad to navigate';
+  }
   function handleHowtoInput(e) {
-    if(e.key==='Escape'||e.key==='Enter') { playSound('select'); navigateTo('title-screen'); }
+    if(e.key==='Enter') { playSound('select'); navigateTo('title-screen'); }
+    else if(e.key==='ArrowRight'||e.key==='ArrowDown') { playSound('nav'); showHowtoPage((howtoPage+1)%HOWTO_PAGES); }
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp') { playSound('nav'); showHowtoPage((howtoPage+HOWTO_PAGES-1)%HOWTO_PAGES); }
   }
 
   function handleDifficultyInput(e) {
@@ -355,9 +357,8 @@
     game.paused=!game.paused;
     var ov=document.getElementById('pause-overlay');
     ov.classList.toggle('hidden',!game.paused);
-    if(game.paused) { ov.querySelector('.pause-btn').focus(); }
-    else if(game.levelingUp) { var b=document.querySelector('#levelup-overlay .levelup-btn'); if(b) b.focus(); }
-    else if(game.chestOpen) { }
+    if(game.paused) { pauseMusic(); ov.querySelector('.pause-btn').focus(); }
+    else { resumeMusic(); if(game.levelingUp) { var b=document.querySelector('#levelup-overlay .levelup-btn'); if(b) b.focus(); } }
   }
 
   // ==================== GAME RESET ====================
@@ -488,8 +489,10 @@
       for(var i=game.enemies.length-1;i>=0;i--) {
         var e=game.enemies[i]; if(e.dead) continue;
         var dy=Math.abs(e.y-p.y-offsetY);
-        if(dy < 20 && Math.abs(e.x-p.x) < area) {
-          damageEnemy(e, dmg, heal);
+        var dx=Math.abs(e.x-p.x);
+        if(dy < 25 && dx < area) {
+          var proxBonus = 1.0 + (1.0 - dx / area) * 0.5;
+          damageEnemy(e, Math.floor(dmg * proxBonus), heal);
         }
       }
     }
@@ -499,8 +502,13 @@
 
   function fireMagicWand(p,dmg,amt,pierce,spd) {
     var sorted = getEnemiesByDist(p);
-    for(var i=0;i<Math.min(amt,sorted.length);i++) {
-      var e=sorted[i];
+    var maxRange = 350;
+    var inRange = [];
+    for(var i=0;i<sorted.length;i++) {
+      if(dist(p.x,p.y,sorted[i].x,sorted[i].y) <= maxRange) inRange.push(sorted[i]);
+    }
+    for(var i=0;i<Math.min(amt,inRange.length);i++) {
+      var e=inRange[i];
       var dx=e.x-p.x, dy=e.y-p.y, d=Math.sqrt(dx*dx+dy*dy)||1;
       game.projectiles.push({x:p.x,y:p.y,vx:(dx/d)*spd,vy:(dy/d)*spd,dmg:dmg,pierce:pierce,owner:'magicWand',color:'#6688FF',size:4,life:0,maxLife:5000,heal:0});
     }
@@ -545,9 +553,14 @@
 
   function fireFireWand(p,dmg,amt,pierce,spd) {
     var living = getLivingEnemies();
-    shuffle(living);
-    for(var i=0;i<Math.min(amt,living.length);i++) {
-      var e=living[i];
+    var maxRange = 350;
+    var inRange = [];
+    for(var i=0;i<living.length;i++) {
+      if(dist(p.x,p.y,living[i].x,living[i].y) <= maxRange) inRange.push(living[i]);
+    }
+    shuffle(inRange);
+    for(var i=0;i<Math.min(amt,inRange.length);i++) {
+      var e=inRange[i];
       var dx=e.x-p.x, dy=e.y-p.y, d=Math.sqrt(dx*dx+dy*dy)||1;
       game.projectiles.push({x:p.x,y:p.y,vx:(dx/d)*spd,vy:(dy/d)*spd,dmg:dmg,pierce:pierce,owner:'fireWand',color:'#FF6600',size:7,life:0,maxLife:5000,heal:0});
     }
@@ -622,6 +635,7 @@
     game.effects.push({type:'death', x:e.x, y:e.y, timer:200, color:e.color});
     if(e.isBoss) {
       game.chests.push({x:e.x, y:e.y, timer:30000});
+      if(e.bossIndex === 2) game.finalBossDefeated = true;
       playSound('chest');
     } else {
       playSound('kill');
@@ -630,39 +644,49 @@
 
   // ==================== ENEMY SYSTEM ====================
   function getSpawnConfig(t) {
-    var types=['bat'], interval=1400, groupSize=4;
-    if(t>=30)  { types.push('zombie'); groupSize=6; interval=1200; }
-    if(t>=90)  { types.push('skeleton'); interval=1100; groupSize=7; }
-    if(t>=150) { types.push('ghost'); groupSize=8; interval=1000; }
-    if(t>=240) { types.push('mudman'); groupSize=9; interval=1000; }
-    if(t>=330) { types.push('mantis'); groupSize=10; interval=900; }
-    if(t>=420) { groupSize=12; interval=800; }
-    if(t>=600) { groupSize=14; interval=700; }
-    if(t>=780) { groupSize=16; interval=600; }
+    var allTypes=['bat'], interval=1600, groupSize=3;
+    if(t>=30)  { allTypes.push('zombie'); interval=1500; groupSize=4; }
+    if(t>=90)  { allTypes.push('skeleton'); interval=1350; groupSize=5; }
+    if(t>=150) { allTypes.push('mudman'); interval=1200; groupSize=6; }
+    if(t>=210) { allTypes.push('mantis'); interval=1050; groupSize=7; }
+    if(t>=240) { groupSize=8; interval=950; }
+    if(t>=270) { groupSize=10; interval=850; }
+    var types = allTypes.length <= 2 ? allTypes : allTypes.slice(allTypes.length - 2);
     var dc = DIFF_CFG[game.difficulty] || DIFF_CFG.normal;
     interval = Math.floor(interval * dc.intervalMult);
     groupSize = Math.max(1, Math.round(groupSize * dc.groupMult));
     return {types:types, interval:interval, groupSize:groupSize};
   }
 
-  function hpMult(t) { return 1.0 + (t/60) * 0.1; }
+  function hpMult(t) {
+    var timeMult = 1.0 + (t/60) * 0.2 + Math.pow(t/200, 1.4) * 0.25;
+    var levelMult = game.player ? 1.0 + (game.player.level - 1) * 0.025 : 1.0;
+    var remaining = GAME_DUR - t;
+    if(remaining < 60 && remaining > 0) {
+      var windDown = remaining / 60;
+      timeMult = 1.0 + (timeMult - 1.0) * (0.5 + 0.5 * windDown);
+    }
+    return timeMult * levelMult;
+  }
 
   function spawnEnemies(dt) {
     var t = game.elapsed;
     var cfg = getSpawnConfig(t);
+    var p = game.player;
+    if(!game.deathSpawned) {
     game.spawnTimer -= dt * 1000;
     if(game.spawnTimer <= 0 && game.enemies.length < MAX_ENEMIES) {
       game.spawnTimer = cfg.interval;
-      var p = game.player;
       for(var i=0;i<cfg.groupSize;i++) {
         var type = pick(cfg.types);
         var def = ENM[type];
         var angle = Math.random()*Math.PI*2;
         var d = 350 + Math.random()*50;
+        var rawHp = type === 'bat' ? def.hp : Math.ceil(def.hp*hpMult(t));
         game.enemies.push({
           x: p.x+Math.cos(angle)*d, y: p.y+Math.sin(angle)*d,
           vx:0, vy:0,
-          type:type, hp:Math.ceil(def.hp*hpMult(t)), maxHp:Math.ceil(def.hp*hpMult(t)),
+          type:type, hp:rawHp, maxHp:rawHp,
           speed:def.speed, dmg:def.dmg, color:def.color, size:def.size, col:def.col||def.size, shape:def.shape,
           xp:def.xp, dead:false, isBoss:false, isElite:false, hitTimer:0
         });
@@ -671,45 +695,55 @@
     // Elite spawn every 30 seconds (first at 15s)
     game.eliteTimer -= dt;
     if(game.eliteTimer <= 0 && game.enemies.length < MAX_ENEMIES) {
-      game.eliteTimer = 30;
-      // Always at least zombie tier
-      var eliteTypes = cfg.types.filter(function(t){return t!=='bat';});
-      var eliteType = eliteTypes.length > 0 ? eliteTypes[eliteTypes.length - 1] : 'zombie';
+      game.eliteTimer = 20;
+      game.eliteCount++;
+      var eliteType;
+      if(game.eliteCount === 1) {
+        eliteType = 'bat';
+      } else {
+        var eliteTypes = cfg.types.filter(function(t){return t!=='bat';});
+        eliteType = eliteTypes.length > 0 ? eliteTypes[eliteTypes.length - 1] : 'zombie';
+      }
       var eDef = ENM[eliteType];
       var eAngle = Math.random()*Math.PI*2;
-      var eHp = Math.ceil(eDef.hp * 3 * hpMult(t));
+      var eHp = Math.ceil(eDef.hp * 8 * hpMult(t));
       game.enemies.push({
         x: p.x+Math.cos(eAngle)*350, y: p.y+Math.sin(eAngle)*350,
         vx:0, vy:0,
         type:eliteType, hp:eHp, maxHp:eHp,
-        speed:eDef.speed*1.5, dmg:eDef.dmg, color:eDef.color, size:eDef.size*1.4, col:(eDef.col||eDef.size)*1.4, shape:eDef.shape,
+        speed:eDef.speed*1.5, dmg:eDef.dmg, color:eDef.color, size:eDef.size, col:eDef.col||eDef.size, shape:eDef.shape,
         xp:eDef.xp*3, dead:false, isBoss:false, isElite:true, hitTimer:0
       });
       playSound('boss');
+    }
     }
     // Boss spawns
     for(var b=0;b<BOSS_TIMES.length;b++) {
       if(t>=BOSS_TIMES[b]&&!game.bossSpawned[b]) {
         game.bossSpawned[b]=true;
-        var bossHp = 5000 * (b+1) * hpMult(t);
+        var bossHp = 4500 * (b+1) * hpMult(t);
         var angle=Math.random()*Math.PI*2;
         game.enemies.push({
           x:game.player.x+Math.cos(angle)*350, y:game.player.y+Math.sin(angle)*350,
           vx:0, vy:0,
-          type:'boss', hp:bossHp, maxHp:bossHp, speed:30, dmg:20,
-          color:'#FF2222', size:18, xp:25*(b+1), dead:false, isBoss:true, isElite:false, hitTimer:0
+          type:'boss', hp:bossHp, maxHp:bossHp, speed:42, dmg:20,
+          color:'#FF2222', size:18, xp:25*(b+1), dead:false, isBoss:true, isElite:false, hitTimer:0, bossIndex:b
         });
         playSound('boss');
+        if(b === 2) {
+          game.effects.push({type:'dmgNum',x:game.player.x,y:game.player.y-40,timer:2000,text:'FINAL BOSS',color:'#FF2222'});
+        }
       }
     }
-    // Death at 15 min
+    // Death at 5 min
     if(t>=GAME_DUR&&!game.deathSpawned) {
       game.deathSpawned=true;
+      var deathHp = Math.ceil(4500 * 3 * hpMult(t) * 3);
       game.enemies.push({
         x:game.player.x+350, y:game.player.y,
         vx:0, vy:0,
-        type:'death', hp:999999, maxHp:999999, speed:120, dmg:9999,
-        color:'#440044', size:20, xp:0, dead:false, isBoss:false, isElite:false, hitTimer:0
+        type:'death', hp:deathHp, maxHp:deathHp, speed:160, dmg:50,
+        color:'#440044', size:20, xp:0, dead:false, isBoss:false, isElite:false, hitTimer:0, deathSlowTimer:0
       });
       playSound('boss');
     }
@@ -724,7 +758,13 @@
       var dx=p.x-e.x, dy=p.y-e.y, d=Math.sqrt(dx*dx+dy*dy)||1;
       var desiredVx=(dx/d)*e.speed, desiredVy=(dy/d)*e.speed;
       if(e.type==='death') {
-        e.x += desiredVx*dt; e.y += desiredVy*dt;
+        if(e.deathSlowTimer > 0) {
+          e.deathSlowTimer -= dt;
+          e.x += desiredVx*dt*0.3;
+          e.y += desiredVy*dt*0.3;
+        } else {
+          e.x += desiredVx*dt; e.y += desiredVy*dt;
+        }
       } else {
         var turnRate = e.isBoss ? 0.09 : 0.04;
         e.vx += (desiredVx - e.vx) * turnRate;
@@ -734,7 +774,7 @@
         e.vy = (e.vy/curSpd)*e.speed;
         e.x += e.vx*dt; e.y += e.vy*dt;
       }
-      if(d>800) { game.enemies.splice(i,1); }
+      if(d>800 && !e.isBoss && e.type!=='death') { game.enemies.splice(i,1); }
     }
     // Enemy-enemy collision (full size)
     for(var i=0;i<game.enemies.length;i++) {
@@ -744,6 +784,22 @@
         var cdx=b.x-a.x, cdy=b.y-a.y;
         var cd=Math.sqrt(cdx*cdx+cdy*cdy)||0.1;
         var minDist=(a.col||a.size)+(b.col||b.size);
+        if(cd<minDist) {
+          var push=(minDist-cd)*0.5;
+          var nx=cdx/cd, ny=cdy/cd;
+          a.x -= nx*push; a.y -= ny*push;
+          b.x += nx*push; b.y += ny*push;
+        }
+      }
+    }
+    // Boss-boss collision
+    for(var i=0;i<game.enemies.length;i++) {
+      var a=game.enemies[i]; if(a.dead||!a.isBoss) continue;
+      for(var j=i+1;j<game.enemies.length;j++) {
+        var b=game.enemies[j]; if(b.dead||!b.isBoss) continue;
+        var cdx=b.x-a.x, cdy=b.y-a.y;
+        var cd=Math.sqrt(cdx*cdx+cdy*cdy)||0.1;
+        var minDist=a.size+b.size;
         if(cd<minDist) {
           var push=(minDist-cd)*0.5;
           var nx=cdx/cd, ny=cdy/cd;
@@ -775,9 +831,9 @@
         }
       }
       if(pr.bounce) {
-        var sx=pr.x-(p.x-CX), sy=pr.y-(p.y-CY);
-        if(sx<5||sx>W-5) pr.vx=-pr.vx;
-        if(sy<40||sy>H-30) pr.vy=-pr.vy;
+        var sx=pr.x-(p.x-CX/ZOOM), sy=pr.y-(p.y-CY/ZOOM);
+        if(sx<5||sx>W/ZOOM-5) pr.vx=-pr.vx;
+        if(sy<40||sy>H/ZOOM-30) pr.vy=-pr.vy;
       }
 
       pr.x += pr.vx * BASE_SPEED * dt;
@@ -845,6 +901,7 @@
         var dmg = Math.max(1, e.dmg - p.armor);
         p.hp -= dmg;
         p.invTimer = INV_MS;
+        if(e.type==='death') e.deathSlowTimer = 2.0;
         playSound('hit');
         game.effects.push({type:'playerHit',x:p.x,y:p.y,timer:300});
         game.effects.push({type:'dmgNum',x:p.x+rnd(-10,10),y:p.y-16,timer:800,text:String(dmg),color:'#FF4444'});
@@ -883,7 +940,7 @@
     while(p.xp>=p.xpToNext) {
       p.xp -= p.xpToNext;
       p.level++;
-      p.xpToNext = Math.floor((5+p.level*10) * (p.level>20?2:1) * (p.level>40?2:1));
+      p.xpToNext = Math.floor((5+p.level*7) * (p.level>20?1.5:1) * (p.level>35?1.5:1));
       recomputeStats();
       showLevelUp();
       return;
@@ -1002,7 +1059,7 @@
       if(slot && slot.level>=WPN_MAX && !slot.evolved && hasPassive(ev.req)) {
         slot.evolved = true;
         slot.evoId = ek;
-        results.push('EVOLVED: '+ev.name+'!');
+        results.push(WPN[ev.base].name+' evolved to '+ev.name+'!');
         evolved = true;
         playSound('evolve');
         break;
@@ -1055,9 +1112,12 @@
   function endGame() {
     stopLoop(); stopMusic();
     var t = game.elapsed;
-    var won = t >= GAME_DUR;
-    document.getElementById('result-title').textContent = won ? 'YOU SURVIVED!' : 'GAME OVER';
+    var won = game.finalBossDefeated;
+    document.getElementById('result-title').textContent = won ? 'VICTORY' : 'DEFEATED';
     document.getElementById('result-title').style.color = won ? '#00FF88' : '#FF4466';
+    document.getElementById('result-subtitle').textContent = won
+      ? 'You slayed the Final Boss before the Reaper could claim you.'
+      : 'The Reaper caught you before you could defeat the Final Boss.';
     document.getElementById('result-time').textContent = fmtTime(t);
     document.getElementById('result-level').textContent = game.player.level;
     document.getElementById('result-kills').textContent = game.enemiesKilled;
@@ -1077,8 +1137,10 @@
   function render() {
     if(!ctx) return;
     var p = game.player;
-    var camX = p.x - CX, camY = p.y - CY;
+    var camX = p.x - CX/ZOOM, camY = p.y - CY/ZOOM;
     ctx.clearRect(0,0,W,H);
+    ctx.save();
+    ctx.scale(ZOOM, ZOOM);
     drawBackground(camX,camY);
     drawZonesR(camX,camY);
     drawGems(camX,camY);
@@ -1089,6 +1151,8 @@
     drawPlayer(camX,camY);
     drawEffectsR(camX,camY);
     drawChestArrows(camX,camY);
+    drawBossArrows(camX,camY);
+    ctx.restore();
     drawHUD();
   }
 
@@ -1170,14 +1234,35 @@
     for(var i=0;i<allChests.length;i++) {
       var ch=allChests[i];
       var d=dist(p.x,p.y,ch.x,ch.y);
-      if(d<50||d>1200) continue;
       var sx=ch.x-cx, sy=ch.y-cy;
-      if(sx>20&&sx<W-20&&sy>50&&sy<H-40) continue;
       var angle=Math.atan2(ch.y-p.y,ch.x-p.x);
-      var ax=clamp(sx,30,W-30), ay=clamp(sy,55,H-45);
+      var ax=clamp(sx,30,W/ZOOM-30), ay=clamp(sy,55,H/ZOOM-45);
       ctx.save();ctx.translate(ax,ay);ctx.rotate(angle);
       ctx.fillStyle='#FFD700';ctx.globalAlpha=0.6+0.3*Math.sin(performance.now()*0.005);
-      ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-6);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-4,-4);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=1;ctx.restore();
+    }
+  }
+
+  function drawBossArrows(cx,cy) {
+    for(var i=0;i<game.enemies.length;i++) {
+      var e=game.enemies[i]; if(e.dead || !e.isBoss) continue;
+      var sx=e.x-cx, sy=e.y-cy;
+      if(sx>30 && sx<W/ZOOM-30 && sy>50 && sy<H/ZOOM-40) continue;
+      var angle=Math.atan2(e.y-game.player.y,e.x-game.player.x);
+      var ax=clamp(sx,35,W/ZOOM-35), ay=clamp(sy,55,H/ZOOM-45);
+      ctx.save();
+      ctx.translate(ax,ay);
+      ctx.rotate(angle);
+      var glowPulse = 0.3 + 0.2 * Math.sin(performance.now() * 0.008);
+      ctx.fillStyle = 'rgba(255,34,34,' + glowPulse + ')';
+      ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#FF2222';
+      ctx.globalAlpha = 0.8+0.2*Math.sin(performance.now()*0.005);
+      ctx.beginPath();ctx.moveTo(28,0);ctx.lineTo(-16,-16);ctx.lineTo(-16,16);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=2;
+      ctx.globalAlpha = 0.6;
+      ctx.stroke();
       ctx.globalAlpha=1;ctx.restore();
     }
   }
@@ -1210,37 +1295,58 @@
       ctx.fillStyle = e.hitTimer>0 ? '#FFFFFF' : e.color;
       ctx.strokeStyle='#880000';ctx.lineWidth=1.5;
       if(e.type==='death') {
-        ctx.fillStyle='#440044';ctx.strokeStyle='#880088';ctx.lineWidth=2;
+        ctx.fillStyle=e.hitTimer>0?'#FFFFFF':'#440044';ctx.strokeStyle='#880088';ctx.lineWidth=2;
         ctx.fillRect(sx-e.size,sy-e.size*1.5,e.size*2,e.size*3);
         ctx.strokeRect(sx-e.size,sy-e.size*1.5,e.size*2,e.size*3);
         ctx.fillStyle='#FF0000';
         ctx.fillRect(sx-4,sy-e.size,3,3);
         ctx.fillRect(sx+2,sy-e.size,3,3);
+        var dw=36;
+        ctx.fillStyle='#222';ctx.fillRect(sx-dw/2,sy-e.size*1.5-8,dw,4);
+        ctx.fillStyle='#AA00AA';ctx.fillRect(sx-dw/2,sy-e.size*1.5-8,dw*(e.hp/e.maxHp),4);
       } else if(e.isBoss) {
         ctx.lineWidth=2;
-        drawEnemyShape(sx,sy,e.size,e.shape||'circle');
-        ctx.fillStyle='#FFD700';ctx.fillRect(sx-e.size*0.6,sy-e.size-4,e.size*1.2,4);
-      } else if(e.type==='ghost') {
-        if(e.isElite) {
-          var pulse=0.4+Math.sin(performance.now()*0.006)*0.15;
-          ctx.fillStyle='rgba(80,180,255,'+pulse.toFixed(2)+')';ctx.strokeStyle='#44DDFF';ctx.lineWidth=3;
-          drawEnemyShape(sx,sy,e.size+8,e.shape||'circle');
+        if(e.bossIndex === 0) {
+          ctx.fillStyle = e.hitTimer>0 ? '#FFFFFF' : '#AA3333';
+          ctx.strokeStyle='#FF4444';
+          ctx.beginPath();ctx.arc(sx,sy,e.size,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.fillStyle='#000';
+          ctx.fillRect(sx-6,sy-4,4,5);ctx.fillRect(sx+2,sy-4,4,5);
+          ctx.fillRect(sx-2,sy+4,4,3);
+        } else if(e.bossIndex === 1) {
+          ctx.fillStyle = e.hitTimer>0 ? '#FFFFFF' : '#8800AA';
+          ctx.strokeStyle='#CC44FF';
+          ctx.beginPath();ctx.arc(sx,sy,e.size,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.fillStyle='#CC44FF';
+          ctx.beginPath();ctx.moveTo(sx-e.size+2,sy-e.size+4);ctx.lineTo(sx-e.size-6,sy-e.size-10);ctx.lineTo(sx-e.size+8,sy-e.size+2);ctx.fill();
+          ctx.beginPath();ctx.moveTo(sx+e.size-2,sy-e.size+4);ctx.lineTo(sx+e.size+6,sy-e.size-10);ctx.lineTo(sx+e.size-8,sy-e.size+2);ctx.fill();
+          ctx.fillStyle='#FF00FF';
+          ctx.fillRect(sx-5,sy-3,3,3);ctx.fillRect(sx+2,sy-3,3,3);
+        } else {
+          var pulse=0.5+Math.sin(performance.now()*0.004)*0.3;
+          ctx.fillStyle='rgba(255,50,50,'+pulse.toFixed(2)+')';
+          ctx.beginPath();ctx.arc(sx,sy,e.size+10,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle = e.hitTimer>0 ? '#FFFFFF' : '#CC0000';
+          ctx.strokeStyle='#FF0000';ctx.lineWidth=3;
+          ctx.beginPath();ctx.arc(sx,sy,e.size+2,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.fillStyle='#FFD700';
+          ctx.beginPath();
+          ctx.moveTo(sx-12,sy-e.size);ctx.lineTo(sx-10,sy-e.size-12);ctx.lineTo(sx-5,sy-e.size-4);
+          ctx.lineTo(sx,sy-e.size-14);ctx.lineTo(sx+5,sy-e.size-4);
+          ctx.lineTo(sx+10,sy-e.size-12);ctx.lineTo(sx+12,sy-e.size);
+          ctx.closePath();ctx.fill();
+          ctx.fillStyle='#FFFF00';
+          ctx.fillRect(sx-5,sy-3,4,4);ctx.fillRect(sx+1,sy-3,4,4);
         }
-        ctx.globalAlpha=0.6;
-        drawEnemyShape(sx,sy,e.size,e.shape||'circle');
-        ctx.globalAlpha=1;
+        ctx.fillStyle='#FFD700';ctx.fillRect(sx-e.size*0.6,sy-e.size-4,e.size*1.2,4);
       } else {
         if(e.isElite) {
-          var pulse=0.4+Math.sin(performance.now()*0.006)*0.15;
-          // Outer glow
-          ctx.fillStyle='rgba(80,180,255,'+pulse.toFixed(2)+')';ctx.strokeStyle='#44DDFF';ctx.lineWidth=3;
-          drawEnemyShape(sx,sy,e.size+8,e.shape||'circle');
-          // Inner outline
-          ctx.fillStyle='rgba(100,200,255,0.15)';ctx.strokeStyle='#66CCFF';ctx.lineWidth=2;
-          drawEnemyShape(sx,sy,e.size+4,e.shape||'circle');
           ctx.fillStyle = e.hitTimer>0 ? '#FFFFFF' : e.color;
-          ctx.strokeStyle='#880000';ctx.lineWidth=1.5;
+          ctx.strokeStyle='#88CCFF';ctx.lineWidth=2.5;
+          drawEnemyShape(sx,sy,e.size+3,e.shape||'circle');
         }
+        ctx.fillStyle = e.hitTimer>0 ? '#FFFFFF' : e.color;
+        ctx.strokeStyle='#880000';ctx.lineWidth=1.5;
         drawEnemyShape(sx,sy,e.size,e.shape||'circle');
       }
       if(e.isElite && e.hp>0 && !e.isBoss) {
@@ -1250,8 +1356,9 @@
       }
       if(e.isBoss && e.hp>0) {
         var bw=30;
-        ctx.fillStyle='#333';ctx.fillRect(sx-bw/2,sy-e.size-10,bw,4);
-        ctx.fillStyle='#FF4444';ctx.fillRect(sx-bw/2,sy-e.size-10,bw*(e.hp/e.maxHp),4);
+        var bhpY = e.bossIndex === 2 ? sy-e.size-22 : sy-e.size-10;
+        ctx.fillStyle='#333';ctx.fillRect(sx-bw/2,bhpY,bw,4);
+        ctx.fillStyle='#FF4444';ctx.fillRect(sx-bw/2,bhpY,bw*(e.hp/e.maxHp),4);
       }
     }
   }
@@ -1360,7 +1467,13 @@
     document.getElementById('hp-text').textContent=Math.max(0,Math.ceil(p.hp))+'/'+p.maxHp;
     document.getElementById('xp-fill').style.width=Math.min(100,(p.xp/p.xpToNext)*100)+'%';
     document.getElementById('hud-level').textContent='LV.'+p.level;
-    document.getElementById('hud-timer').textContent=fmtTime(game.elapsed);
+    if(game.elapsed >= GAME_DUR) {
+      document.getElementById('hud-timer').textContent='+'+fmtTime(game.elapsed - GAME_DUR);
+      document.getElementById('hud-timer').style.color='#FF4466';
+    } else {
+      document.getElementById('hud-timer').textContent=fmtTime(GAME_DUR - game.elapsed);
+      document.getElementById('hud-timer').style.color='';
+    }
     document.getElementById('hud-kills').textContent=game.enemiesKilled;
   }
 
@@ -1404,7 +1517,10 @@
     loadAudioPrefs();
     setupEvents();
     document.addEventListener('visibilitychange', function() {
-      if(document.hidden && game.running && !game.paused && game.screen==='game-screen') togglePause();
+      if(document.hidden && game.running && !game.paused && game.screen==='game-screen') { togglePause(); }
+    });
+    window.addEventListener('blur', function() {
+      if(game.running && !game.paused && game.screen==='game-screen') { togglePause(); }
     });
     navigateTo('title-screen');
   }
